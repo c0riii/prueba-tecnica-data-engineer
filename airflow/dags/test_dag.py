@@ -2,6 +2,8 @@
 
 from datetime import datetime, timedelta
 
+# DummyOperator se eliminó en Airflow 3. EmptyOperator es su sustituto.
+from airflow.providers.standard.operators.empty import EmptyOperator as DummyOperator
 from airflow.sdk import DAG
 
 default_args = {
@@ -18,4 +20,7 @@ with DAG(
     schedule="0 3 * * *",  # Cada día a las 03:00 UTC
     catchup=False,  # Sin esto, ejecutaría todos los días desde 1900
 ) as dag:
-    pass
+    start = DummyOperator(task_id="start")
+    end = DummyOperator(task_id="end")
+
+    start >> end

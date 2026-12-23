@@ -1,10 +1,10 @@
 """DAG de la tercera parte de la prueba técnica."""
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 # DummyOperator se eliminó en Airflow 3. EmptyOperator es su sustituto.
 from airflow.providers.standard.operators.empty import EmptyOperator as DummyOperator
-from airflow.sdk import DAG
+from airflow.sdk import DAG, BaseOperator
 
 N = 6  # Número de tareas task_n
 
@@ -15,6 +15,24 @@ default_args = {
     'retries': 1,
     'retry_delay': timedelta(seconds=5)
 }
+
+
+class TimeDiff(BaseOperator):
+    """Muestra en el log la diferencia entre diff_date y el momento actual."""
+
+    def __init__(self, diff_date: datetime, **kwargs) -> None:
+        super().__init__(**kwargs)
+        self.diff_date = diff_date
+
+    def execute(self, context) -> None:
+        diff_date = self.diff_date
+        if diff_date.tzinfo is None:  # Sin zona horaria, se interpreta como UTC
+            diff_date = diff_date.replace(tzinfo=timezone.utc)
+
+        diff = datetime.now(timezone.utc) - diff_date
+        verb = "Han pasado" if diff >= timedelta(0) else "Faltan"
+        self.log.info("%s %s respecto a %s", verb, abs(diff), diff_date)
+
 
 with DAG(
     dag_id="test",
@@ -41,3 +59,6 @@ with DAG(
     # Las task_n se ejecutan entre start y end.
     start >> odd_tasks
     even_tasks >> end
+
+    time_diff = TimeDiff(task_id="time_diff", diff_date=datetime(2026, 1, 1))
+    start >> time_diff >> end

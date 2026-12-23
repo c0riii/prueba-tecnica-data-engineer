@@ -1,0 +1,16 @@
+# Credenciales: nunca al repo
+*.json
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Airflow
+airflow/logs/
+
+# Sistema e IDE
+.DS_Store
+.idea/
+.vscode/

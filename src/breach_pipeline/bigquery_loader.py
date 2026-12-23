@@ -1,9 +1,10 @@
-"""Carga las brechas en BigQuery sin transformarlas."""
+"""Carga las brechas en BigQuery tal como llegan de la API."""
 
 from datetime import datetime, timezone
 
 from google.cloud import bigquery
 
+# Defino el esquema a mano para no depender de la detección automática.
 SCHEMA = [
     bigquery.SchemaField("Name", "STRING", mode="REQUIRED"),
     bigquery.SchemaField("Title", "STRING"),
@@ -46,6 +47,7 @@ class BigQueryLoader:
 
     def load(self, breaches: list[dict]) -> int:
         """Añade las brechas a la tabla y devuelve las filas cargadas."""
+        # Uso la misma marca de tiempo para todas las filas de una carga.
         ingestion_ts = datetime.now(timezone.utc).isoformat()
         rows = [{**breach, "ingestion_ts": ingestion_ts} for breach in breaches]
 
@@ -57,5 +59,5 @@ class BigQueryLoader:
         job = self.client.load_table_from_json(
             rows, self.table_id, job_config=job_config
         )
-        job.result()
+        job.result()  # Espero a que termine para detectar si falla
         return job.output_rows

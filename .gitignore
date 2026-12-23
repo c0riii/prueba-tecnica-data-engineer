@@ -1,4 +1,4 @@
-# Credenciales: nunca al repo
+# Ignoro todos los JSON para no subir nunca la clave
 *.json
 .env
 

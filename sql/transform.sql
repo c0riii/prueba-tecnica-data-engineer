@@ -1,5 +1,5 @@
--- Pasa las brechas de SANDBOX a INTEGRATION con una fila por brecha.
--- Es idempotente: repetirla sobre los mismos datos no cambia el resultado.
+-- Paso las brechas de SANDBOX a INTEGRATION, con una sola fila por brecha.
+-- Uso MERGE para que sea idempotente: si la repito, no se duplica nada.
 MERGE INTEGRATION.integration_prueba_tecnica AS destino
 USING (
   SELECT
@@ -16,7 +16,7 @@ USING (
     ingestion_ts,
     CURRENT_DATE('UTC') AS transformation_date
   FROM SANDBOX_breach_pipeline.breaches_raw
-  -- Si una brecha se cargó varias veces, conserva la carga más reciente.
+  -- Si una brecha se cargó varias veces, me quedo con la más reciente.
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY Name
     ORDER BY ingestion_ts DESC
@@ -24,7 +24,7 @@ USING (
 ) AS origen
 ON destino.breach_name = origen.breach_name
 
--- La brecha ya existe: se actualiza solo si HIBP la ha modificado.
+-- Si la brecha ya existe, la actualizo solo si HIBP la ha modificado.
 WHEN MATCHED AND origen.modified_ts > destino.modified_ts THEN
   UPDATE SET
     title = origen.title,
@@ -39,7 +39,7 @@ WHEN MATCHED AND origen.modified_ts > destino.modified_ts THEN
     ingestion_ts = origen.ingestion_ts,
     transformation_date = origen.transformation_date
 
--- La brecha es nueva: se inserta.
+-- Si la brecha es nueva, la inserto.
 WHEN NOT MATCHED THEN
   INSERT (
     breach_name, title, domain, breach_date, added_ts, modified_ts,

@@ -1,4 +1,5 @@
--- Prepara el destino de transform.sql. Se puede ejecutar varias veces.
+-- Creo aquí la tabla de destino porque el MERGE necesita que ya exista.
+-- Con IF NOT EXISTS puedo ejecutarlo varias veces sin borrar nada.
 SET @@location = 'EU';
 
 CREATE SCHEMA IF NOT EXISTS INTEGRATION

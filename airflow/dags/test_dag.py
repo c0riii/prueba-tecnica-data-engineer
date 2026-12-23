@@ -62,3 +62,21 @@ with DAG(
 
     time_diff = TimeDiff(task_id="time_diff", diff_date=datetime(2026, 1, 1))
     start >> time_diff >> end
+
+# ¿Qué es un Hook? ¿En qué se diferencia de una conexión?
+#
+# El hook es la interfaz que permite interactuar a los operadores (son como los "usuarios"
+# del hook a través de la conexión) en código de alto nivel (sin que tengan que utilizar     API). 
+# Al final es código, es una clase de Python que lee una conexión (ahora explico lo que es)
+#  y se conecta al sistema, ofreciendo métodos para trabajar con él.
+
+#  Una conexión es como la llave que te permite acceder. El hook la usa para saber donde
+# acceder. Son datos: host, usuario, contraseña... para acceder a un sistema externo. 
+# Por sí sola no hace nada. Necesita un hook.
+#
+# Por ejemplo, para el caso de Google BigQueryHook lee la conexión
+#  "google_cloud_default" y permite lanzar consultas en BigQuery.
+#
+# Como analogía podría decirse que el hook es un cajero automático. La conexión es la 
+# tarjeta de crédito, que permite identificar al usuario que quiere sacar o introducir 
+# dinero en su cuenta. Y la persona o usuario que saca el dinero sería el operador. 
